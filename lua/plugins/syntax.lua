@@ -1,6 +1,8 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
+    -- config uses legacy nvim-treesitter.configs API; removed on the `main` rewrite
+    branch = "master",
     build = ":TSUpdate",
     dependencies = {
       {
@@ -84,6 +86,7 @@ return {
   },
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
+    branch = "master",
     dependencies = { "nvim-treesitter/nvim-treesitter" },
   },
   {

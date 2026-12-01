@@ -12,6 +12,32 @@ ROOT_DIR = vim.fn.systemlist("git rev-parse --show-toplevel")[1]
 vim.o.timeout = true
 vim.o.timeoutlen = 400
 vim.opt.clipboard:append("unnamedplus")
+-- Headless Linux (gpu over ssh/tmux) has no clipboard provider: yank via OSC52
+-- so it lands in the local terminal's clipboard. Paste with the terminal (Cmd/Alt+V).
+if vim.fn.has("mac") == 0 and not is_windows
+  and vim.env.DISPLAY == nil and vim.env.WAYLAND_DISPLAY == nil then
+  -- Copy over OSC52. The built-in provider also queries the terminal on paste,
+  -- which tmux/Alacritty never answer ("Waiting for OSC 52 response"), so paste
+  -- reads the Mac clipboard with `ssh mac pbpaste` (ssh alias from nix repo
+  -- ssh.nix; needs Remote Login on the Mac). Falls back to the unnamed register.
+  local osc52 = require("vim.ui.clipboard.osc52")
+  local function paste()
+    local out = vim.fn.systemlist({
+      "ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=2",
+      "-o", "ControlMaster=auto", "-o", "ControlPath=~/.ssh/cm-%C", "-o", "ControlPersist=10m",
+      "mac", "pbpaste",
+    })
+    if vim.v.shell_error ~= 0 then
+      return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+    end
+    return { out, "v" }
+  end
+  vim.g.clipboard = {
+    name = "OSC 52 copy, ssh pbpaste",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+end
 vim.g.neovide_input_macos_alt_is_meta = true
 vim.g.editorconfig = false
 
@@ -115,7 +141,7 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     vim.wo.wrap = true
     local _in_table = false
-    vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+    vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "BufWinEnter" }, {
       buffer = 0,
       callback = function()
         local ok, node = pcall(vim.treesitter.get_node)

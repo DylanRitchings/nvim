@@ -1,5 +1,6 @@
 {
   "CopilotChat.nvim": { "branch": "main", "commit": "5df0b668d23c05c173f6bc79bb19642215b8b66a" },
+  "async.nvim": { "branch": "main", "commit": "4182ab361c09ff251ac159c4a4110ec8e7723215" },
   "behave.vim": { "branch": "master", "commit": "81618fa3508a18213f723741a2070d2ca607d09e" },
   "coc-cucumber": { "branch": "master", "commit": "ef3e92ef3be96038a87f2881ce7ac79368951558" },
   "coc.nvim": { "branch": "release", "commit": "89425920ef943a20e56072665f4be33d8f320ddf" },
